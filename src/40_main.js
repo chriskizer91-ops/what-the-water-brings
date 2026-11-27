@@ -15,6 +15,9 @@
 
   // ---------------------------------------------------------------- saved settings and progress (this device only)
   var QUAL = {
+    // Lightest (Nov 27): for small laptops and older computers (Rick's has an Intel i3 with its own small graphics chip, and the
+    // picture flickered and went black): bigger pixels, the creek at 2x, no reflections, no small plants, smaller shadows
+    light: { pix: 'ultra', king: 4, creek: 2, light: true, note: 'Bigger pixels, the creek at 2×, no reflections or small plants. The lightest: for small laptops and older computers.' },
     low: { pix: 'ultra', king: 4, creek: 2, note: 'Ultra pixels, the king at 4×, the creek at 2×. The lightest: for phones.' },
     medium: { pix: 'ultra', king: 4, creek: 4, note: 'Ultra pixels, the king at 4×, the creek at 4×. For laptops and the TV.' },
     high: { pix: 'ultra', king: 6, creek: 6, note: 'Ultra pixels, the king and the creek at 6×. For a strong laptop.' }
@@ -31,10 +34,11 @@
   var HASH = (location.hash || '').toLowerCase();
   if (/[?&]see=easy/.test(Q) || HASH === '#easy' || HASH === '#watch') save.see = true; if (/[?&]see=normal/.test(Q) || HASH === '#normal') save.see = false;
   var EASY = { on: !!save.see, dens: 72 };
-  var qq = /[?&]q=(low|medium|high)/.exec(Q); if (qq) save.quality = qq[1];
+  var qq = /[?&]q=(light|low|medium|high)/.exec(Q); if (qq) { save.quality = qq[1]; save.qPicked = true; }
   if (!QUAL[save.quality]) save.quality = phone ? 'low' : 'medium';
   save.pix = QUAL[save.quality].pix; save.kingDet = QUAL[save.quality].king; save.creekDet = QUAL[save.quality].creek;
   if (EASY.on) save.creekDet = Math.min(save.creekDet, 2);   // lighter, for casting; the small plants are left out anyway
+  function isLight() { return !!(QUAL[save.quality] && QUAL[save.quality].light); }
   var qk = /[?&]king=([1-6])/.exec(Q), qc = /[?&]creek=([1-6])/.exec(Q), qp = /[?&]pix=(medium|fine|extra|ultra)/.exec(Q);
   if (qk) save.kingDet = +qk[1]; if (qc) save.creekDet = +qc[1]; if (qp) save.pix = qp[1];
   function persist() { if (WATCH && WATCH.on) return; try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
@@ -46,11 +50,22 @@
   catch (e) { $('loadline').textContent = 'This browser has WebGL turned off, so the valley cannot be drawn.'; return; }
   renderer.setPixelRatio(PDPR); renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.NoToneMapping;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.BasicShadowMap;
+  // ---------------------------------------------------------------- the graphics chip (Nov 27)
+  // Small built-in Intel chips (the "UHD Graphics" in an i3, the older "HD Graphics") and a browser drawing without a graphics chip at all
+  // start on Lightest, unless a quality was chosen in the menu or the address. ?gpu=<name> pretends to be another chip, for testing.
+  var GPU = { name: '', weak: false, lost: false, count: 0, waitT: 0 };
+  try { var gl0 = renderer.getContext(), dbg = gl0.getExtension('WEBGL_debug_renderer_info'); GPU.name = String(dbg ? gl0.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl0.getParameter(gl0.RENDERER)); } catch (e) {}
+  var qg = /[?&]gpu=([^&#]+)/.exec(Q); if (qg) GPU.name = decodeURIComponent(qg[1]).replace(/[-_+]/g, ' ');
+  GPU.weak = /swiftshader|llvmpipe|software|basic render/i.test(GPU.name) || (/intel/i.test(GPU.name) && /\b(uhd|hd) graphics/i.test(GPU.name) && !/iris|arc/i.test(GPU.name));
+  if (GPU.weak && !save.qPicked && !/[?&]q=/.test(Q)) {
+    save.quality = 'light'; save.pix = QUAL.light.pix; save.kingDet = QUAL.light.king; save.creekDet = QUAL.light.creek;
+    if (qk) save.kingDet = +qk[1]; if (qc) save.creekDet = +qc[1]; if (qp) save.pix = qp[1];
+  }
   var scene = new THREE.Scene(); scene.background = new THREE.Color('#a8d0de');
   function visible(o) { while (o) { if (o.visible === false) return false; o = o.parent; } return true; }
   function tris(root) { var n = 0; root.traverse(function (o) { if (o.isMesh && visible(o)) n += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); }); return Math.round(n); }
   function disposeTree(root) { root.traverse(function (o) { if (o.isMesh) o.geometry.dispose(); }); }
-  var world = PKValley.create({ detail: save.creekDet }); scene.add(world.group); world.setPlants(!EASY.on);
+  var world = PKValley.create({ detail: save.creekDet }); scene.add(world.group); world.setPlants(!EASY.on && !isLight());
   var V = PKToon2.variant('A');
   function makeKing(det) {
     var k = PhilosopherKing.createRig({ dims: V.DIMS, rest: V.REST }); PKToon2.build(k, 'A', { detail: det, merge: true });
@@ -127,7 +142,7 @@
 
   // lights: soft sky plus a warm sun that follows him (shadows in a box round the view)
   var hemi = new THREE.HemisphereLight(0xfffaf2, 0xe4dccb, 0.45); scene.add(hemi);
-  var sun = new THREE.DirectionalLight(0xfff6e8, 0.83); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.002;
+  var sun = new THREE.DirectionalLight(0xfff6e8, 0.83); sun.castShadow = true; sun.shadow.mapSize.set(isLight() ? (save.gpuSafe ? 512 : 1024) : 2048, isLight() ? (save.gpuSafe ? 512 : 1024) : 2048); sun.shadow.bias = -0.002;
   var sc = sun.shadow.camera; sc.left = sc.bottom = -14; sc.right = sc.top = 14; sc.near = 0.5; sc.far = 60; scene.add(sun); scene.add(sun.target);
 
   // the palette every pixel snaps to: the outline ink first, then every designed colour
@@ -147,6 +162,7 @@
     var cw = Math.round(w * PDPR), ch = Math.round(h * PDPR);
     view.base = baseHeight(w / h);
     var rows = view.base * (EASY.on ? EASY.dens : DENS[save.pix]), k = Math.max(PDPR >= 1.5 || save.pix === 'extra' || save.pix === 'ultra' || EASY.on ? 1 : 2, Math.round(ch / rows));
+    if (isLight()) k = Math.max(k, Math.round(ch / (save.gpuSafe ? 420 : 600)));
     view.k = k; cam.top = view.base / 2; cam.bottom = -view.base / 2; px.setSize(cw, ch, k, cam); view.w = px.w; view.h = px.h;
     applyCam();
   }
@@ -579,7 +595,14 @@
   }
   function setQuality(q) {
     var o = QUAL[q]; if (!o) return;
-    save.quality = q; setPix(o.pix); setKingDetail(o.king); setCreekDetail(o.creek); persist(); markDet();
+    save.quality = q; setPix(o.pix); setKingDetail(o.king); setCreekDetail(EASY.on ? Math.min(o.creek, 2) : o.creek); lightParts(); persist(); markDet();
+  }
+  // what Lightest leaves out: the small plants, and the shadows drawn at a quarter of the size (an eighth after a second lost picture)
+  function lightParts() {
+    world.setPlants(!EASY.on && !isLight());
+    var sz = isLight() ? (save.gpuSafe ? 512 : 1024) : 2048;
+    if (sun.shadow.mapSize.x !== sz) { sun.shadow.mapSize.set(sz, sz); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+    resize(); world.ensure(P.x, P.z);
   }
   function setKingDetail(d) {
     if (d !== king.detail) {
@@ -599,7 +622,7 @@
       if (b.dataset.v === save.quality) return;
       [].forEach.call($('segQual').children, function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); });
       $('qualNote').textContent = QUAL[b.dataset.v].note; $('detStats').textContent = 'Rebuilding the valley…';
-      PERF.off = true; setTimeout(function () { setQuality(b.dataset.v); }, 40);
+      PERF.off = true; save.qPicked = true; setTimeout(function () { setQuality(b.dataset.v); }, 40);
     });
   });
   [].forEach.call($('segSound').children, function (b) { b.addEventListener('click', function () { audioStart(); setSound(b.dataset.v === 'on'); }); });
@@ -1800,7 +1823,7 @@
   function setEasy(on) {
     EASY.on = !!on; save.see = EASY.on; persist(); natMix();
     document.body.classList.toggle('easy', EASY.on);
-    world.setPlants(!EASY.on);
+    world.setPlants(!EASY.on && !isLight());
     var cd = QUAL[save.quality].creek; setCreekDetail(EASY.on ? Math.min(cd, 2) : cd);
     px.setThick(EASY.on);
     EL0 = EASY.on ? EL_EASY : EL_NORMAL; view.elGoal = EL0; view.zoomGoal = 1; view.close = null; markClose();
@@ -2389,7 +2412,7 @@
   var REF = { rt: null, w: 0, h: 0, cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0.5, 90), plane: new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), bg: new THREE.Color(), tm: new THREE.Matrix4(), bias: new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1), lv: [], up: new THREE.Vector3(), t2: new THREE.Vector3() };
   function reflRender() {
     var FX = PKToon.FX;
-    if (save.quality === 'low' || EASY.on || /[?&]norefl/.test(Q) || (PERF && PERF.noRefl)) { FX.uReflOn.value = 0; return; }
+    if (save.quality === 'low' || isLight() || EASY.on || /[?&]norefl/.test(Q) || (PERF && PERF.noRefl)) { FX.uReflOn.value = 0; return; }
     var t = view.tgt, L = REF.lv; L.length = 0;
     for (var i = 0; i < 9; i++) { var a = i * 0.785, r = i ? 4.5 : 0, wl = world.water(t.x + Math.cos(a) * r, t.z + Math.sin(a) * r); if (wl != null) L.push(wl); }
     if (!L.length) { FX.uReflOn.value = 0; return; }
@@ -2410,7 +2433,37 @@
     renderer.clippingPlanes = []; scene.background = bg0; renderer.setClearColor(cc0, ca0); CUT.r.value = cr; RAIN.m.visible = rv; ws.forEach(function (q, k) { q.m.visible = vis[k]; });
     FX.uRefl.value = REF.rt.texture; FX.uReflM.value.copy(REF.tm); FX.uReflOn.value = 1;
   }
-  function render() { reflRender(); px.render(scene, cam); }
+  function render() { if (GPU.lost) return; reflRender(); px.render(scene, cam); }
+  // ---------------------------------------------------------------- if the graphics chip gives up (Nov 27)
+  // The browser takes the picture away when a frame asks too much of the chip; it may hand it back, and the same frame would take it
+  // away again (the picture strobes, then stays black, while the sound goes on). So the moment it is lost the game steps down a quality,
+  // writes that to the saved settings straight away (a reload starts lighter too), and says what is happening over the black.
+  function remember(q) {
+    save.quality = q; save.qPicked = true; persist();
+    if (WATCH.on && WATCH.real) { WATCH.real.quality = q; WATCH.real.qPicked = true; WATCH.real.gpuSafe = save.gpuSafe; }
+    try { var r = JSON.parse(localStorage.getItem(KEY) || '{}'); r.quality = q; r.qPicked = true; if (save.gpuSafe) r.gpuSafe = true; localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) {}
+  }
+  function lostNote(stage) {
+    var v = $('gpuLost'); if (!v) return; v.hidden = !stage; if (!stage) return;
+    $('gpuLostTxt').textContent = stage === 1 ? 'The picture stopped for a moment. This computer needs a lighter picture, so it is coming back drawn more simply.'
+      : 'The picture has not come back by itself. Press Reload: the valley starts again with a lighter picture, and nothing he has found is lost.';
+    $('gpuReload').hidden = stage !== 2;
+  }
+  canvas.addEventListener('webglcontextlost', function (e) {
+    e.preventDefault(); if (GPU.lost) return;
+    GPU.lost = true; GPU.count++;
+    var q = save.quality, down = q === 'high' ? 'medium' : q === 'medium' ? 'low' : 'light';
+    if (GPU.count >= 2 || q === 'low') down = 'light';
+    if (q === 'light') save.gpuSafe = true;   // already the lightest: smaller still
+    remember(down);
+    lostNote(1); clearTimeout(GPU.waitT); GPU.waitT = setTimeout(function () { if (GPU.lost) lostNote(2); }, 6000);
+  }, false);
+  canvas.addEventListener('webglcontextrestored', function () {
+    GPU.lost = false; clearTimeout(GPU.waitT); lostNote(0);
+    setQuality(save.quality); PERF.t = 0; PERF.avg = 0.03;
+    toast('The picture is back, drawn more simply for this computer.', 5);
+  }, false);
+  $('gpuReload').addEventListener('click', function () { location.reload(); });
   var paused = /[?&]paused/.test(Q);
   // if the laptop or the TV cannot keep up, draw a little more simply: first leave out the reflections, then a step down in quality
   // (never when a quality was asked for in the address or chosen in the menu this time, and never under test)
@@ -2421,7 +2474,7 @@
     if (PERF.t < 8 || PERF.avg < 0.045) return;
     PERF.t = 0; PERF.avg = 0.03;
     if (!PERF.noRefl && PKToon.FX.uReflOn.value) { PERF.noRefl = true; return; }
-    var down = save.quality === 'high' ? 'medium' : save.quality === 'medium' ? 'low' : null;
+    var down = save.quality === 'high' ? 'medium' : save.quality === 'medium' ? 'low' : save.quality === 'low' ? 'light' : null;
     if (!down) { PERF.off = true; return; }
     setQuality(down); if (WATCH.on && WATCH.real) WATCH.real.quality = down; if (!EASY.on && !WATCH.on) toast('Drawing a little more simply, so it runs smoothly.', 4);
   }
@@ -2456,7 +2509,7 @@
     step: function (sec, fps) { var h = 1 / (fps || 30); for (var t = 0; t < sec - 1e-6; t += h) update(h); render(); },
     tick: function (sec, fps) { var h = 1 / (fps || 30); for (var t = 0; t < sec - 1e-6; t += h) update(h); },
     render: render, openMap: openMap, reveal: reveal, blocked: blocked, sky: SKY, rest: function (seatId, target) { restSeat = SEATS.filter(function (q) { return q.id === seatId; })[0] || { x: P.x, z: P.z, y: P.y, face: P.yaw, label: 'here' }; rest(target); }, seats: SEATS, startStorm: function () { startStorm(); }, endStorm: function () { endStorm(); }, setHour: function (h) { SKY.hour = h; save.hour = h; }, openStudio: openStudio, journal: function () { journal(); openModal('journalVeil'); }, icon: icon, findObj: findObj, available: available, pickUp: pickUp, setWave: function (w) { save.wave = w; showFinds(); }, items: ITEMS,
-    closeUp: closeUp, tilt: tilt, resetView: resetView, music: MUS, musicSets: SETS, nat: function () { return AU.nat; }, natUpdate: natUpdate, setNat: setNat, voiceState: VOICE, rec: rec, recFor: recFor, speak: speak, poemRec: poemRec, speechBusy: speechBusy, musicScene: musicScene, skips: SKIPS, stone: STONE, skipStone: skipStone, nearSkip: nearSkip, noteSeen: noteSeen, field: FIELD, amb: AMB,
+    closeUp: closeUp, tilt: tilt, resetView: resetView, music: MUS, musicSets: SETS, gpu: GPU, isLight: isLight, view: view, nat: function () { return AU.nat; }, natUpdate: natUpdate, setNat: setNat, voiceState: VOICE, rec: rec, recFor: recFor, speak: speak, poemRec: poemRec, speechBusy: speechBusy, musicScene: musicScene, skips: SKIPS, stone: STONE, skipStone: skipStone, nearSkip: nearSkip, noteSeen: noteSeen, field: FIELD, amb: AMB,
     ponder: ponder, say: say, voice: setVoice, PON: PON, easy: setEasy, EASY: EASY,
     watch: { start: watchStart, stop: watchStop, pause: watchPause, skip: watchSkip, state: WATCH, story: STORY },
     guide: { go: guideGo, stop: guideStop, plan: planRoute, next: nextGoal, state: GUIDE, nav: function () { if (!NAV) buildNav(); return NAV; }, lineOK: lineOK },

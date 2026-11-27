@@ -65,6 +65,11 @@
   @keyframes tap { 0% { opacity: 1; transform: scale(0.4); } 100% { opacity: 0; transform: scale(1.5); } }
 
   /* ---------- dark panels: title screen and menu */
+  @media (max-width: 470px) { #segQual button { padding-left: 7px; padding-right: 7px; font-size: 12.5px; } }
+  .gpulost { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 40; width: min(440px, calc(100% - 32px)); padding: 20px 22px; border-radius: 14px; background: #f3ead8; color: #2a2620; box-shadow: 0 10px 40px rgba(0,0,0,.5); text-align: center; font-size: 18px; line-height: 1.45; }
+  .gpulost[hidden] { display: none; }
+  .gpulost p { margin: 0 0 4px; }
+  .gpulost button { margin-top: 12px; font: inherit; font-weight: 700; padding: 10px 26px; border-radius: 999px; border: 0; background: #2a2620; color: #f3ead8; cursor: pointer; }
   .veil { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(16, 14, 12, 0.55); }
   .veil[hidden] { display: none; }
   .veil:not([hidden]) > * { animation: rise 0.28s cubic-bezier(.2,.9,.25,1.1); }
@@ -387,6 +392,7 @@
   <span class="n" id="capN"></span>
 </div>
 
+<div class="gpulost" id="gpuLost" hidden role="alert"><p id="gpuLostTxt"></p><button type="button" id="gpuReload" hidden>Reload</button></div>
 <div class="veil" id="intro">
   <div class="panel">
     <p class="eyebrow">The Philosopher King</p>
@@ -434,7 +440,7 @@
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
     <button class="x" id="menuClose" type="button" aria-label="Close the menu">&times;</button>
     <h2 id="menuTitle">Menu</h2>
-    <div class="setrow"><span class="lab">Quality</span><div class="seg" id="segQual"><button type="button" data-v="low">Low</button><button type="button" data-v="medium">Medium</button><button type="button" data-v="high">High</button></div></div>
+    <div class="setrow"><span class="lab">Quality</span><div class="seg" id="segQual"><button type="button" data-v="light">Lightest</button><button type="button" data-v="low">Low</button><button type="button" data-v="medium">Medium</button><button type="button" data-v="high">High</button></div></div>
     <p class="stat"><span id="qualNote"></span><br><span id="detStats" aria-live="polite"></span></p>
     <div class="setrow"><span class="lab">View</span><div class="seg"><button type="button" id="mTurnL">Turn left</button><button type="button" id="mTurnR">Turn right</button><button type="button" id="mHigher">Higher</button><button type="button" id="mLower">Lower</button><button type="button" id="mZoomIn">Closer</button><button type="button" id="mZoomOut">Farther</button><button type="button" id="mClose">His face</button><button type="button" id="mReset2">Reset view</button></div></div>
     <div class="setrow"><span class="lab">Sound</span><div class="seg" id="segSound"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></div></div>
