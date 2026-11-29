@@ -1,0 +1,422 @@
+[
+{
+"stem": "guide-glassg",
+"text": "Walking to something on the gravel bar below the trailhead bend.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-marble",
+"text": "Walking to something in the Dry Fork bed, near its mouth.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-brick",
+"text": "Walking to something on the wrack line above the low-water crossing.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-quartz",
+"text": "Walking to something in the shallows of Teal Branch.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-golf",
+"text": "Walking to something in the reeds at the edge of the stock pond.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-knob",
+"text": "Walking to something on the bar below Tom’s studio.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-key",
+"text": "Walking to something under the footbridge.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-horseshoe",
+"text": "Walking to something at the foot of the windmill.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-spike",
+"text": "Walking to something beside the old railroad, south of the trestle.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-cap",
+"text": "Walking to something where the county road comes down to the water.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-car",
+"text": "Walking to something at the mouth of the culverts.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-spoon",
+"text": "Walking to something on the bank of the Heron Pool.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-feather",
+"text": "Walking to something on the far bank of the Heron Pool.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-hawk",
+"text": "Walking to something up at the lookout.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-shell",
+"text": "Walking to something on the bank of the stock pond.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-snakeskin",
+"text": "Walking to something among the rocks at the foot of the bluff, west of the cave.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-vertebra",
+"text": "Walking to something in the woods at the foot of the south hill.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-skull",
+"text": "Walking to something in the cedars on top of the bluff.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-ammonite",
+"text": "Walking to something by the pool under the Dry Falls.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-tooth",
+"text": "Walking to something in the gorge of the Dry Fork.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-oyster",
+"text": "Walking to something in the Dry Fork bed, near King’s Creek.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-urchin",
+"text": "Walking to something up the Dry Fork gorge.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-clam",
+"text": "Walking to something below the little falls on King’s Creek.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-fishbone",
+"text": "Walking to something in the Dry Fork above the falls.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-soldier",
+"text": "Walking to something by the stepping stones.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-doll",
+"text": "Walking to something on the bar beside the Blue Hole.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-duck",
+"text": "Walking to something caught below the low-water crossing.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-domino",
+"text": "Walking to something by the bench at the trailhead.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-dino",
+"text": "Walking to something by the little fall on Teal Branch.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-die",
+"text": "Walking to something in the meadow east of the pond.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-bottle",
+"text": "Walking to something on the far side of the Blue Hole.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-medicine",
+"text": "Walking to something by the culverts under the county road.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-tealglass",
+"text": "Walking to something where Teal Branch meets King’s Creek.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-insulator",
+"text": "Walking to something by the railroad, north of the trestle.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-crystal",
+"text": "Walking to something on the bluff top by the lookout.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-amber",
+"text": "Walking to something in the reeds of the stock pond.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-walden",
+"text": "Walking to something under the old oak by the trestle.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-postcard",
+"text": "Walking to something blown against Tom’s studio.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-card",
+"text": "Walking to something in the cave under the bluff.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-dictpage",
+"text": "Walking to something caught in the grass by the county road.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-letter",
+"text": "Walking to something on the bank below the trestle.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-pencil",
+"text": "Walking to something at the spring, by the poem stop.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-bowl",
+"text": "Walking to something on a gravel bar below the trailhead.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-sycball",
+"text": "Walking to something under a sycamore by the footbridge.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-horseapple",
+"text": "Walking to something out in the south meadow.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-pecan",
+"text": "Walking to something under a pecan near the pond path.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-acorn",
+"text": "Walking to something under an oak on the south hill.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-drift",
+"text": "Walking to something on the wrack line of the lower creek.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-icosa",
+"text": "Walking to something on a ledge in the Blue Hole (too deep without waders).",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-octa",
+"text": "Walking to something up where the wind is, at the lookout.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-cube",
+"text": "Walking to something in the black shale of the Dry Fork gorge, once the flood has cut the bank.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-tetra",
+"text": "Walking to something where the lightning struck, after the storm.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-dodeca",
+"text": "Walking to something on the trestle, only by starlight.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-stick",
+"text": "Walking to a walking stick, leaning by the bench at the trailhead.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-waders",
+"text": "Walking to Tom’s waders, in the back of Tom’s truck.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-lantern",
+"text": "Walking to a lantern, hanging in Tom’s studio.",
+"ctx": "The guide sets off for a find"
+},
+{
+"stem": "guide-poem-bench",
+"text": "Walking to a poem, at the bench.",
+"ctx": "The guide sets off for a poem stop"
+},
+{
+"stem": "guide-poem-heron",
+"text": "Walking to a poem, at the Heron Pool.",
+"ctx": "The guide sets off for a poem stop"
+},
+{
+"stem": "guide-poem-rock",
+"text": "Walking to a poem, at the flat rock.",
+"ctx": "The guide sets off for a poem stop"
+},
+{
+"stem": "guide-poem-lookout",
+"text": "Walking to a poem, at the lookout.",
+"ctx": "The guide sets off for a poem stop"
+},
+{
+"stem": "guide-poem-spring",
+"text": "Walking to a poem, at the spring.",
+"ctx": "The guide sets off for a poem stop"
+},
+{
+"stem": "guide-poem-oak",
+"text": "Walking to a poem, at the old oak.",
+"ctx": "The guide sets off for a poem stop"
+},
+{
+"stem": "guide-poem-pond",
+"text": "Walking to a poem, at the stock pond.",
+"ctx": "The guide sets off for a poem stop"
+},
+{
+"stem": "guide-poem-bridge",
+"text": "Walking to a poem, at the footbridge.",
+"ctx": "The guide sets off for a poem stop"
+},
+{
+"stem": "guide-poem-crossing",
+"text": "Walking to a poem, at the low-water crossing.",
+"ctx": "The guide sets off for a poem stop"
+},
+{
+"stem": "guide-poem-trestle",
+"text": "Walking to a poem, at the trestle.",
+"ctx": "The guide sets off for a poem stop"
+},
+{
+"stem": "guide-poem-bluehole",
+"text": "Walking to a poem, at the Blue Hole.",
+"ctx": "The guide sets off for a poem stop"
+},
+{
+"stem": "guide-studio",
+"text": "Walking to Tom’s studio, to hang what he has found.",
+"ctx": "The guide sets off for the studio"
+},
+{
+"stem": "guide-cave",
+"text": "Walking to the cave under the bluff, with the five solids.",
+"ctx": "The guide sets off for the cave"
+},
+{
+"stem": "guide-seat-bench-storm",
+"text": "Walking to the bench, to rest until the storm has passed.",
+"ctx": "The guide takes him to sit and rest"
+},
+{
+"stem": "guide-seat-bench-evening",
+"text": "Walking to the bench, to rest into the evening.",
+"ctx": "The guide takes him to sit and rest"
+},
+{
+"stem": "guide-seat-bench-night",
+"text": "Walking to the bench, to rest until night.",
+"ctx": "The guide takes him to sit and rest"
+},
+{
+"stem": "guide-seat-lookout-storm",
+"text": "Walking to the lookout bench, to rest until the storm has passed.",
+"ctx": "The guide takes him to sit and rest"
+},
+{
+"stem": "guide-seat-lookout-evening",
+"text": "Walking to the lookout bench, to rest into the evening.",
+"ctx": "The guide takes him to sit and rest"
+},
+{
+"stem": "guide-seat-lookout-night",
+"text": "Walking to the lookout bench, to rest until night.",
+"ctx": "The guide takes him to sit and rest"
+},
+{
+"stem": "guide-seat-rock-storm",
+"text": "Walking to the flat rock, to rest until the storm has passed.",
+"ctx": "The guide takes him to sit and rest"
+},
+{
+"stem": "guide-seat-rock-evening",
+"text": "Walking to the flat rock, to rest into the evening.",
+"ctx": "The guide takes him to sit and rest"
+},
+{
+"stem": "guide-seat-rock-night",
+"text": "Walking to the flat rock, to rest until night.",
+"ctx": "The guide takes him to sit and rest"
+},
+{
+"stem": "guide-seat-oak-storm",
+"text": "Walking to the stump, to rest until the storm has passed.",
+"ctx": "The guide takes him to sit and rest"
+},
+{
+"stem": "guide-seat-oak-evening",
+"text": "Walking to the stump, to rest into the evening.",
+"ctx": "The guide takes him to sit and rest"
+},
+{
+"stem": "guide-seat-oak-night",
+"text": "Walking to the stump, to rest until night.",
+"ctx": "The guide takes him to sit and rest"
+},
+{
+"stem": "guide-seat-studio-storm",
+"text": "Walking to his chair in the studio, to rest until the storm has passed.",
+"ctx": "The guide takes him to sit and rest"
+},
+{
+"stem": "guide-seat-studio-evening",
+"text": "Walking to his chair in the studio, to rest into the evening.",
+"ctx": "The guide takes him to sit and rest"
+},
+{
+"stem": "guide-seat-studio-night",
+"text": "Walking to his chair in the studio, to rest until night.",
+"ctx": "The guide takes him to sit and rest"
+}
+]

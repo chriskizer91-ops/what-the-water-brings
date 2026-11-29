@@ -9528,26 +9528,29 @@ window.PKCardAssets = {"art": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAA
   }
   try { if ('speechSynthesis' in window) { VOICE.voice = pickVoice(); speechSynthesis.onvoiceschanged = function () { VOICE.voice = pickVoice(); }; } } catch (e) {}
   // The recorded voice (Nov 18): build.py lists every MP3 in voice/ as window.WWB_VOICE. A line is spoken from its recording where there
-  // is one, and by the computer voice where there is not. rec('find-stick') is that recording, if it is there; recFor(words) finds a
+  // is one, and not at all where there is not (Nov 29: never the computer voice). rec('find-stick') is that recording, if it is there; recFor(words) finds a
   // recording by the words themselves (the short lines, the Watch lines and the on-screen notes are matched this way).
   var REC = window.WWB_VOICE || { files: {}, text: {} }; VOICE.bad = {}; VOICE.run = 0; VOICE.chain = false;
   function vnorm(t) { return String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
   function rec(stem) { return stem && REC.files[stem] && !VOICE.bad[stem] ? 'voice/' + stem + '.mp3' : null; }
   function recFor(text) { return text ? rec(REC.text[vnorm(text)]) : null; }
   function hush() { VOICE.run++; VOICE.busy = false; VOICE.chain = false; try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {} if (VOICE.audio) { try { VOICE.audio.pause(); } catch (e) {} VOICE.audio = null; } }
+  // Nov 29: Chris asked that only David's recorded voice is ever heard, never the browser's own computer voice. So a line with no
+  // recording is not spoken at all (its words are still on the screen), and a recording that will not load is skipped.
+  var ROBOT = false;
   function tts(text, done) {
-    if (!text || !('speechSynthesis' in window)) { done(); return false; }
+    if (!ROBOT || !text || !('speechSynthesis' in window)) { done(); return false; }
     try { var u = new SpeechSynthesisUtterance(text); VOICE.busy = true; u.onend = u.onerror = function () { VOICE.busy = false; done(); }; if (VOICE.voice) { u.voice = VOICE.voice; u.lang = VOICE.voice.lang; } else u.lang = 'en-US'; u.rate = EASY.on ? 0.8 : 0.9; u.pitch = 0.92; speechSynthesis.speak(u); return true; } catch (e) { VOICE.busy = false; done(); return false; }
   }
-  // speak a run of parts, one after another: [[words, recording], ...]. Neighbouring parts with no recording are read as one by the computer voice.
+  // speak a run of parts, one after another: [[words, recording], ...]. Parts with no recording are left out (they would only be read by the computer voice if ROBOT were turned on).
   function speak(parts) {
     hush(); var run = VOICE.run, list = [], i = 0;
-    parts.forEach(function (p) { if (!p) return; var src = p[1] || recFor(p[0]), last = list[list.length - 1]; if (!src && !p[0]) return; if (!src && last && !last[1]) last[0] += ' ' + p[0]; else list.push([p[0], src]); });
+    parts.forEach(function (p) { if (!p) return; var src = p[1] || recFor(p[0]), last = list[list.length - 1]; if (!src && (!p[0] || !ROBOT)) return; if (!src && last && !last[1]) last[0] += ' ' + p[0]; else list.push([p[0], src]); });
     if (!list.length) return false; VOICE.chain = true;
     function next() {
       if (run !== VOICE.run) return; if (i >= list.length) { VOICE.chain = false; VOICE.audio = null; return; }
       var p = list[i++]; if (!p[1]) { tts(p[0], next); return; }
-      var au, fell = false; function fall() { if (fell || run !== VOICE.run) return; fell = true; VOICE.audio = null; tts(p[0], next); }   // a recording that will not play falls back to the computer voice
+      var au, fell = false; function fall() { if (fell || run !== VOICE.run) return; fell = true; VOICE.audio = null; tts(p[0], next); }   // a recording that will not play is skipped (tts does nothing unless ROBOT)
       try { au = new Audio(p[1]); } catch (e) { fall(); return; }
       VOICE.audio = au; au.onended = function () { if (run === VOICE.run) next(); }; au.onerror = fall; var pr = au.play(); if (pr && pr.catch) pr.catch(fall);
     }
@@ -10125,6 +10128,23 @@ window.PKCardAssets = {"art": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAA
     if (wd > 0.16 && world.fast(o.x, o.z)) return save.tools.stick ? null : 'stick';
     return null;
   }
+  // the recording for each guide line: guide-<find>, guide-poem-<stop>, guide-studio, guide-cave, guide-seat-<seat>-<storm|evening|night>
+  function guideStem(gl) {
+    if (gl.kind === 'find') return 'guide-' + gl.f.id.toLowerCase();
+    if (gl.kind === 'poem') return 'guide-poem-' + gl.pm.id;
+    if (gl.kind === 'studio' || gl.kind === 'cave') return 'guide-' + gl.kind;
+    if (gl.kind === 'seat') return 'guide-seat-' + gl.seat.id + '-' + (/storm/.test(gl.why) ? 'storm' : /evening/.test(gl.why) ? 'evening' : 'night');
+    return null;
+  }
+  // every line the guide can say, for the recording checklist
+  function guideLines() {
+    var out = [];
+    ITEMS.forEach(function (f) { var gl = { kind: 'find', f: f }; out.push({ stem: guideStem(gl), text: 'Walking to ' + goalName(gl) + '.', ctx: 'The guide sets off for a find' }); });
+    POEMS.forEach(function (pm) { var gl = { kind: 'poem', pm: pm }; out.push({ stem: guideStem(gl), text: 'Walking to ' + goalName(gl) + '.', ctx: 'The guide sets off for a poem stop' }); });
+    [{ kind: 'studio' }, { kind: 'cave' }].forEach(function (gl) { out.push({ stem: guideStem(gl), text: 'Walking to ' + goalName(gl) + '.', ctx: 'The guide sets off for the ' + gl.kind }); });
+    SEATS.forEach(function (seat) { ['until the storm has passed', 'into the evening', 'until night'].forEach(function (why) { var gl = { kind: 'seat', seat: seat, why: why }; out.push({ stem: guideStem(gl), text: 'Walking to ' + goalName(gl) + '.', ctx: 'The guide takes him to sit and rest' }); }); });
+    return out;
+  }
   function goalName(gl) {
     if (gl.kind === 'find') return gl.f.coll ? 'something ' + gl.f.hint : gl.f.name.replace(/^A /, 'a ') + ', ' + gl.f.hint;
     if (gl.kind === 'poem') return 'a poem, at ' + gl.pm.label.replace(/^The /, 'the ');
@@ -10161,7 +10181,7 @@ window.PKCardAssets = {"art": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAA
     if (!r && rescue()) { for (var k3 = 0; k3 < gls.length && k3 < 8 && !r; k3++) { gl = gls[k3]; r = planRoute(gl.x, gl.z); } }
     if (!r) { toast('He can’t see a way there from here.'); autoSay('He can’t see a way there from here.'); return; }
     GUIDE.goal = gl; GUIDE.route = r; GUIDE.tries = 0; P.target = null; P.autoRead = null;
-    var line = 'Walking to ' + goalName(gl) + '.'; showNext(gl, true); autoSay(line);
+    var line = 'Walking to ' + goalName(gl) + '.'; showNext(gl, true); autoSay(line, rec(guideStem(gl)));
   }
   // stuck on the way: plan again from here (twice), then give up on that goal for now
   function guideStuck() {
@@ -10672,7 +10692,7 @@ window.PKCardAssets = {"art": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAA
     closeUp: closeUp, tilt: tilt, resetView: resetView, music: MUS, musicSets: SETS, gpu: GPU, isLight: isLight, view: view, nat: function () { return AU.nat; }, natUpdate: natUpdate, setNat: setNat, voiceState: VOICE, rec: rec, recFor: recFor, speak: speak, poemRec: poemRec, speechBusy: speechBusy, musicScene: musicScene, skips: SKIPS, stone: STONE, skipStone: skipStone, nearSkip: nearSkip, noteSeen: noteSeen, field: FIELD, amb: AMB,
     ponder: ponder, say: say, voice: setVoice, PON: PON, easy: setEasy, EASY: EASY,
     watch: { start: watchStart, stop: watchStop, pause: watchPause, skip: watchSkip, state: WATCH, story: STORY },
-    guide: { go: guideGo, stop: guideStop, plan: planRoute, next: nextGoal, state: GUIDE, nav: function () { if (!NAV) buildNav(); return NAV; }, lineOK: lineOK },
+    guide: { go: guideGo, stop: guideStop, plan: planRoute, next: nextGoal, state: GUIDE, lines: guideLines, nav: function () { if (!NAV) buildNav(); return NAV; }, lineOK: lineOK },
     photo: { open: photoOpen, close: photoClose, pose: photoPose, crown: setCrown, frame: function (f) { PHOTO.frame = f; marks('segFrame', f); }, shutter: shutter, state: PHOTO },
     ending: { start: startEnding, skip: function () { $('bSkip').click(); }, state: ENDING, cine: CINE, fire: FIRE, shadows: SH, inCave: inCave, ready: caveReady, page: endingPage, credits: credits, finish: endEnding }, ledge: ledgeProps,
     snap: function () { view.az = view.azGoal; view.el = view.elGoal; view.zoom = view.zoomGoal; king.root.updateMatrixWorld(true); camAim(view.tgt); applyCam(); placeCam(); world.ensure(view.tgt.x, view.tgt.z); render(); }
